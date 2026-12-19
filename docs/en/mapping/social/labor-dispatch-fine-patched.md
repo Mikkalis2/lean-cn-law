@@ -23,4 +23,8 @@ Amounts are in fen.
 | `patched_ceiling_monotone` | The fine ceiling is monotone non-decreasing in gains |
 | `patched_ceiling_flat_through_threshold` | Every gain not exceeding the threshold has ceiling exactly CNY 50,000 (seamless join at the threshold) |
 | `patched_ceiling_differs_iff` | Patch and original ceilings differ exactly on `(0, 1,000,000)` fen |
+| `patched_proportional_construct` | At or above the threshold the full construction is always `proportional g (5·g) g` (mandatory minimum g, ceiling 5g, confiscation g) |
+| `patched_minimum_above_threshold` | At or above the threshold the mandatory minimum fine equals the gains g, never 0 |
+| `patched_small_gain_construct` | Positive small gains always construct `smallGainDiscretionary 5_000_000 g` (may be zero, ceiling CNY 50,000, confiscation g) |
+| `patched_minimum_small_gain` | Positive small gains may be fined zero; the mandatory minimum is 0 |
 | `patched_acceptance` | Worked examples: 1 fen of gains gives original ceiling 5 fen, patched CNY 50,000 with 1 fen confiscated; boundary checks at exactly CNY 10,000 and CNY 20,000 |

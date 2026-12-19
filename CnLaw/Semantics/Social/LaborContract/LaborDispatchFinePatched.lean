@@ -73,6 +73,13 @@ def confiscation : PatchedTerms → Nat
   | .smallGainDiscretionary _ c => c
   | .proportional _ _ c => c
 
+/-- 强制最低罚款额；两个裁量档（可以处）为 0。 -/
+@[legal_auxiliary "罚则结构的强制最低额投影；裁量档为 0"]
+def minimum : PatchedTerms → Nat
+  | .noGainDiscretionary _ => 0
+  | .smallGainDiscretionary _ _ => 0
+  | .proportional lower _ _ => lower
+
 end PatchedTerms
 
 /-- 候选修法补丁的罚则函数（反事实结构，非现行法）。
@@ -211,6 +218,36 @@ theorem patched_ceiling_differs_iff (g : Nat) :
       exact False.elim (hneq heq)
     · intro hgt
       exact False.elim (hl hgt.2)
+
+/-- 阈值及以上：完整构造恒为倍比档 `proportional g (5·g) g`——
+强制并处最低 g、上限 5g、没收 g。该定理在陈述层面把「阈值 `<` 误写为 `≤`」的
+变异拒之门外：错版在 g = 阈值处给出 `smallGainDiscretionary`，与本定理相悖。 -/
+theorem patched_proportional_construct (g : Nat) (h : patchedThresholdFen ≤ g) :
+    schedulePatched.expected g = .proportional g (5 * g) g := by
+  unfold schedulePatched
+  have hz : g ≠ 0 := by unfold patchedThresholdFen at h; omega
+  have hl : ¬ g < patchedThresholdFen := Nat.not_lt_of_ge h
+  simp [hz, hl]
+
+/-- 阈值及以上：强制最低罚款额恰为违法所得 g（倍比档并处下限），不为 0。 -/
+theorem patched_minimum_above_threshold (g : Nat) (h : patchedThresholdFen ≤ g) :
+    (schedulePatched.expected g).minimum = g := by
+  rw [patched_proportional_construct g h]
+  simp [PatchedTerms.minimum]
+
+/-- 正小额违法所得：完整构造为裁量档 `smallGainDiscretionary 5_000_000 g`——
+可零罚（可以处）、上限 5 万元、没收 g。 -/
+theorem patched_small_gain_construct (g : Nat) (h : 0 < g ∧ g < patchedThresholdFen) :
+    schedulePatched.expected g = .smallGainDiscretionary 5_000_000 g := by
+  unfold schedulePatched
+  have hz : g ≠ 0 := Nat.ne_of_gt h.1
+  simp [hz, h.2]
+
+/-- 正小额违法所得：裁量档可零罚，强制最低额为 0。 -/
+theorem patched_minimum_small_gain (g : Nat) (h : 0 < g ∧ g < patchedThresholdFen) :
+    (schedulePatched.expected g).minimum = 0 := by
+  rw [patched_small_gain_construct g h]
+  simp [PatchedTerms.minimum]
 
 /-- 对照算例（具体输入）：违法所得 1 分时，原条文罚款上限 5 分，补丁后上限恢复为
 5 万元且没收 1 分；恰不足 1 万元与恰为 1 万元时上限同为 5 万元且没收全额；

@@ -23,4 +23,8 @@
 | `patched_ceiling_monotone` | 罚款上限对违法所得单调不减 |
 | `patched_ceiling_flat_through_threshold` | 不超过阈值的一切违法所得罚款上限恒为 5 万元（临界无缝衔接） |
 | `patched_ceiling_differs_iff` | 补丁与原条文上限仅在 `(0, 100 万分)` 上不同 |
+| `patched_proportional_construct` | 阈值及以上的完整构造恒为倍比档 `proportional g (5·g) g`（强制并处最低 g、上限 5g、没收 g） |
+| `patched_minimum_above_threshold` | 阈值及以上强制最低罚款额恰为违法所得 g，不为 0 |
+| `patched_small_gain_construct` | 正小额的完整构造为裁量档 `smallGainDiscretionary 5_000_000 g`（可零罚、上限 5 万元、没收 g） |
+| `patched_minimum_small_gain` | 正小额裁量档可零罚，强制最低额为 0 |
 | `patched_acceptance` | 对照算例：1 分所得原上限 5 分、补丁后 5 万元且没收 1 分；恰 1 万元与 2 万元临界核验 |
